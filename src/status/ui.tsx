@@ -8,7 +8,10 @@ import {
   type FromStatusPage,
   type ToStatusPage,
 } from "../shared/protocol"
-import { richParts } from "./describe"
+
+// Site Buddy: the same split describe.ts exports, kept here so the Site Buddy pages don't bundle describe.ts and the
+// command-line install text it pulls in.
+const richParts = (text: string) => text.split(/`([^`]+)`/).map((part, index) => ({ code: index % 2 === 1, text: part }))
 import "./pages.css"
 
 /** The opencode dark theme, unless the system asks for light. */
