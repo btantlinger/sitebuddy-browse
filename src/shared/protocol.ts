@@ -49,7 +49,7 @@ export const BROWSER_NAME_KEY = "browserName"
 
 /** chrome.storage.local, set on the status page: a relay on another computer, `host` or `host:port`. Unset: this one. */
 export const RELAY_ADDRESS_KEY = "agentRelayAddress"
-export type RelayAddress = { host: string; port?: number }
+export type RelayAddress = { host: string; port?: number; secure?: true }
 /**
  * A typed or stored relay address (`100.64.0.2`, `devbox.tailnet.ts.net:19988`, `[fd7a::1]`, an optional `ws://`), or
  * undefined when it isn't one. Empty means this computer: `{ host: "127.0.0.1" }`.
@@ -57,6 +57,7 @@ export type RelayAddress = { host: string; port?: number }
 export function relayAddress(input: unknown): RelayAddress | undefined {
   if (input === undefined || input === null) return { host: "127.0.0.1" }
   if (typeof input !== "string") return undefined
+  const secure = /^wss:\/\//i.test(input.trim())
   const value = input.trim().replace(/^wss?:\/\//i, "").replace(/\/(extension)?$/, "")
   if (value === "") return { host: "127.0.0.1" }
   try {
@@ -64,7 +65,7 @@ export function relayAddress(input: unknown): RelayAddress | undefined {
     if (url.username || url.password || url.pathname !== "/" || url.search || url.hash || !url.hostname) return undefined
     // This computer, however it's written.
     const host = url.hostname === "localhost" || url.hostname === "[::1]" ? "127.0.0.1" : url.hostname
-    return url.port ? { host, port: Number(url.port) } : { host }
+    return { host, ...(url.port ? { port: Number(url.port) } : {}), ...(secure ? { secure: true as const } : {}) }
   } catch {
     return undefined
   }

@@ -77,6 +77,7 @@ export function createAgentRelay(input: { changed: (state: AgentRelayState) => v
   let status: AgentRelayStatus = "offline"
   let host = "127.0.0.1"
   let port = defaultRelayPort
+  let secure = false
   /** No address set and no dev pin: the relay may move to a fallback port, and a failed connection may scan for it. */
   let automatic = true
   /** How the current automatic port was learned, and whether a connection on it ever authenticated. */
@@ -208,7 +209,7 @@ export function createAgentRelay(input: { changed: (state: AgentRelayState) => v
       ...(codeRejected ? { codeRejected: true } : {}),
       ...(unpacked ? { unpacked: true } : {}),
       ...(browser && status === "connected" ? { browser } : {}),
-      relay: { address: `${host === "127.0.0.1" ? "localhost" : host}:${shownPort}`, remote: host !== "127.0.0.1" },
+      relay: { address: `${secure ? "wss://" : ""}${host === "127.0.0.1" ? "localhost" : host}:${shownPort}`, remote: secure || host !== "127.0.0.1" },
     }
   }
 
@@ -431,6 +432,7 @@ export function createAgentRelay(input: { changed: (state: AgentRelayState) => v
     const previous = `${host}:${port}`
     host = target.host
     port = target.port
+    secure = target.secure === true
     automatic = target.automatic
     discovered = discoveredRelay(stored)
     if (`${host}:${port}` !== previous) notify()
@@ -443,7 +445,7 @@ export function createAgentRelay(input: { changed: (state: AgentRelayState) => v
       setStatus("unpaired")
     }
     if (socket && socket.readyState <= WebSocket.OPEN) return
-    const url = `ws://${host}:${port}/extension`
+    const url = `${secure ? "wss" : "ws"}://${host}:${port}/extension`
     const mine = ++generation
     // While no relay runs, attempts repeat until one starts; log the first ones of a streak, not every poll.
     const quiet = status === "offline" && attempts > 1
@@ -748,7 +750,7 @@ export function createAgentRelay(input: { changed: (state: AgentRelayState) => v
         "browse diagnostics",
         `extension: ${manifest.version} (${chrome.runtime.id})`,
         `browser: ${navigator.userAgent}`,
-        `relay: ws://${host}:${port}/extension, protocol ${extensionProtocolVersion}`,
+        `relay: ${secure ? "wss" : "ws"}://${host}:${port}/extension, protocol ${extensionProtocolVersion}`,
         `pairing: ${pairing}`,
         `status: ${status}${connectedAt ? ` since ${new Date(connectedAt).toISOString()}` : ""}`,
         `reconnect attempts: ${attempts}${retry ? " (retry scheduled)" : ""}`,

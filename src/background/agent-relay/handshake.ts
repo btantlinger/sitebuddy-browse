@@ -248,7 +248,8 @@ export function createRelayHandshake(deps: {
     // The proofs are bound to the port this socket dialled (see pairing.ts).
     handshakes.set(current, {
       nonce,
-      port: Number(new URL(current.url).port),
+      // Behind a TLS front the dialled port (443) is not the relay's: the relay proves with the port it listens on.
+      port: current.url.startsWith("wss:") ? defaultRelayPort : Number(new URL(current.url).port),
       credential: using,
       ...(ecdh ? { ecdh } : {}),
     })
@@ -474,9 +475,9 @@ export function createRelayHandshake(deps: {
     const hinted = typedPort !== undefined && (typedPort !== shownPort || before[DISCOVERED_KIND_KEY] === "hint")
       ? typedPort
       : undefined
-    const local = address.host === "127.0.0.1" &&
+    const local = !address.secure && address.host === "127.0.0.1" &&
       (address.port === undefined || hinted !== undefined || (automatic && (address.port === current.port || address.port === shownPort)))
-    const value = local ? "" : address.port ? `${address.host}:${address.port}` : address.host
+    const value = local ? "" : `${address.secure ? "wss://" : ""}${address.port ? `${address.host}:${address.port}` : address.host}`
     // A code typed without a port must not ride on a port only a scan found: 19988 is where an unpaired extension
     // starts. A relay found by a scan is never given a pairing code (agent-relay/discovery.ts).
     const scannedOnly = automatic && hinted === undefined && code !== undefined && before[DISCOVERED_KIND_KEY] !== "hint"

@@ -10,6 +10,8 @@ import { DISCOVERED_KIND_KEY, DISCOVERED_PORT_KEY, PORT_KEY, PROVEN_PORT_KEY, TO
 export type RelayTarget = {
   readonly host: string
   readonly port: number
+  /** The address was given as wss://: dial over TLS, port 443 unless one was typed. */
+  readonly secure?: boolean
   /** No address was set and no dev port pinned: the relay may move, so a failed connection may scan for it. */
   readonly automatic: boolean
 }
@@ -22,8 +24,8 @@ export type RelayTarget = {
 export function relayTarget(stored: Record<string, unknown>): RelayTarget {
   const address = relayAddress(stored[RELAY_ADDRESS_KEY]) ?? { host: "127.0.0.1" }
   const override = Number(stored[PORT_KEY]) || undefined
-  if (address.port !== undefined || address.host !== "127.0.0.1" || override !== undefined)
-    return { host: address.host, port: address.port ?? override ?? defaultRelayPort, automatic: false }
+  if (address.port !== undefined || address.host !== "127.0.0.1" || override !== undefined || address.secure)
+    return { host: address.host, port: address.port ?? (address.secure ? 443 : override ?? defaultRelayPort), automatic: false, secure: address.secure === true }
   return { host: "127.0.0.1", port: relayPortHint(stored[DISCOVERED_PORT_KEY]) ?? defaultRelayPort, automatic: true }
 }
 
