@@ -416,3 +416,12 @@
 .paste-row > :first-child {
   flex: 1;
 }
+
+/* Site Buddy: a connection link waits here for the user's click, naming the site it is for. */
+.confirm-link {
+  margin-top: 8px;
+}
+
+.confirm-link .paste-row > :first-child {
+  flex: none;
+}

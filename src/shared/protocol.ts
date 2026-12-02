@@ -54,6 +54,25 @@ export const RELAY_ADDRESS_KEY = "agentRelayAddress"
  * address. The pairing proofs are bound to it, not to the port dialled (443). Unset: 19988.
  */
 export const RELAY_PROOF_PORT_KEY = "agentRelayProofPort"
+
+/** The domains a Site Buddy relay may live under. A pairing link naming any other host is refused. */
+const SITE_BUDDY_DOMAINS = ["mysitebuddy.ai", "mysitebuddy.dev"]
+/** Accepted only by an unpacked (development) build: Cloudflare's throwaway tunnel addresses. */
+const DEVELOPMENT_DOMAINS = ["trycloudflare.com"]
+
+/**
+ * Whether a pairing link may point this browser at `host`. A link is how a relay gets to drive tabs here, so the
+ * host must be Site Buddy's: the domain itself or a name under it, compared exactly after lowercasing and dropping a
+ * trailing dot. `development` is an unpacked build, which also takes a throwaway tunnel.
+ */
+export function trustedRelayHost(host: string, development: boolean): boolean {
+  const name = host.toLowerCase().replace(/\.$/, "")
+  const domains = development ? [...SITE_BUDDY_DOMAINS, ...DEVELOPMENT_DOMAINS] : SITE_BUDDY_DOMAINS
+  return domains.some((domain) => name === domain || name.endsWith(`.${domain}`))
+}
+
+/** A build loaded unpacked has no update URL; one from the store does. */
+export const developmentBuild = () => chrome.runtime.getManifest().update_url === undefined
 export type RelayAddress = { host: string; port?: number; secure?: true }
 /**
  * A typed or stored relay address (`100.64.0.2`, `devbox.tailnet.ts.net:19988`, `[fd7a::1]`, an optional `ws://`), or

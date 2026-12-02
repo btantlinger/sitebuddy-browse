@@ -12,7 +12,9 @@ import {
   BROWSER_NAME_KEY,
   RELAY_ADDRESS_KEY,
   RELAY_PROOF_PORT_KEY,
+  developmentBuild,
   relayAddress,
+  trustedRelayHost,
   type AgentRelayState,
   type AgentRelayStatus,
   type PairingSource,
@@ -550,6 +552,11 @@ export function createRelayHandshake(deps: {
     const site = relay === undefined ? undefined : relayAddress(relay)
     if (relay !== undefined) {
       if (!site?.secure || hint === undefined) return false
+      // The status page asks the user first; this is the gate that holds whatever asked.
+      if (!trustedRelayHost(site.host, developmentBuild())) {
+        deps.log.add("pairing.link.refused", { reason: "host" })
+        return false
+      }
       const address = `wss://${site.port ? `${site.host}:${site.port}` : site.host}`
       deps.log.add("pairing.link", { site: site.host })
       const before = await chrome.storage.local.get([RELAY_ADDRESS_KEY, PAIRING_KEY])

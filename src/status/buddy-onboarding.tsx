@@ -8,14 +8,16 @@ import { render } from "solid-js/web"
 import { Button } from "@opencode/ui/button"
 import { Icon } from "@opencode/ui/icon"
 import { TextInput } from "@opencode/ui/text-input"
-import type { AgentRelayState } from "../shared/protocol"
+import { developmentBuild, trustedRelayHost, type AgentRelayState } from "../shared/protocol"
 import { pairingLink, type PairingLink } from "./pairing-link"
 import { applyColorScheme, Brand, createRelay, Note } from "./ui"
 import "./onboarding.css"
 
 // Take the link from the URL, then drop the fragment from the address bar and history before anything else: the code
-// in it works once and should not sit in a bookmark or a screenshot.
-let pending: PairingLink | undefined = pairingLink(location.hash)
+// in it works once and should not sit in a bookmark or a screenshot. A link is never acted on by itself: it names a
+// computer that will get to drive tabs here, so the page shows that name and waits for a click.
+const linked: PairingLink | undefined = pairingLink(location.hash)
+const linkGiven = location.hash !== ""
 if (location.hash !== "") history.replaceState(null, "", location.pathname + location.search)
 
 const settingsUrl = () => chrome.runtime.getURL("settings.html")
@@ -42,6 +44,19 @@ function Onboarding() {
   const [pasted, setPasted] = createSignal("")
   const [pasteError, setPasteError] = createSignal<string>()
   const [usedTab, setUsedTab] = createSignal(false)
+  const [asking, setAsking] = createSignal<PairingLink | undefined>()
+
+  const hostOf = (link: PairingLink) => (link.relay ?? "").replace(/^wss:\/\//, "").replace(/:\d+$/, "")
+  /** Puts a link in front of the user, or says why it can't be used. */
+  const offer = (link: PairingLink | undefined) => {
+    if (!link || link.relay === undefined || link.port === undefined)
+      return setPasteError("That isn't a Site Buddy connection link. Click Connect your browser on your site again.")
+    if (!trustedRelayHost(hostOf(link), developmentBuild()))
+      return setPasteError(`That link points to ${hostOf(link)}, which isn't a Site Buddy address, so it was ignored.`)
+    setPasteError(undefined)
+    setAsking(link)
+  }
+  if (linkGiven) offer(linked)
 
   const send = (link: PairingLink) => {
     if (link.relay === undefined || link.port === undefined) return false
@@ -54,10 +69,11 @@ function Onboarding() {
     const state = relay.state()
     if (!state) return
     if (state.status === "connected" && state.tabs.length > 0) setUsedTab(true)
-    if (pending) {
-      const link = pending
-      pending = undefined
-      if (!send(link)) setPasteError("That link isn't a Site Buddy connection link. Click Connect your browser on your site again.")
+  })
+  relay.onMessage((message) => {
+    if (message?.type === "pairing.link.result" && !message.ok) {
+      setSent(false)
+      setPasteError("That connection link couldn't be used. Click Connect your browser on your site again.")
     }
   })
 
@@ -67,10 +83,8 @@ function Onboarding() {
   const usePasted = () => {
     const text = pasted().trim()
     const hash = text.includes("#") ? text.slice(text.indexOf("#")) : text
-    const link = pairingLink(hash)
-    if (!link || !send(link)) return setPasteError("That isn't a connection link. Copy it again from your site in Site Buddy.")
-    setPasteError(undefined)
-    setPasted("")
+    offer(pairingLink(hash))
+    if (asking()) setPasted("")
   }
 
   return (
@@ -127,7 +141,32 @@ function Onboarding() {
                 </Switch>
               }
             >
-              <Show when={stage() !== "connected" && stage() !== "connecting"}>
+              <Show when={asking()}>
+                {(link) => (
+                  <div class="confirm-link">
+                    <p>
+                      Let Buddy on <strong>{hostOf(link())}</strong> open and use tabs in this browser?
+                      <Show when={stage() === "connected"}> This replaces the site this browser is connected to now.</Show>
+                    </p>
+                    <div class="paste-row">
+                      <Button
+                        size="small"
+                        onClick={() => {
+                          const chosen = link()
+                          setAsking(undefined)
+                          send(chosen)
+                        }}
+                      >
+                        Connect this browser
+                      </Button>
+                      <Button size="small" variant="ghost" onClick={() => setAsking(undefined)}>
+                        Cancel
+                      </Button>
+                    </div>
+                  </div>
+                )}
+              </Show>
+              <Show when={!asking() && stage() !== "connected" && stage() !== "connecting"}>
                 <details class="paste-link">
                   <summary>Have a connection link instead?</summary>
                   <div class="paste-row">
