@@ -27,9 +27,9 @@ describe("DebuggingBarNotice", () => {
     await Promise.all([DebuggingBarNotice.canceled(), DebuggingBarNotice.canceled(), DebuggingBarNotice.canceled()])
     expect(stub.state.notificationCreates).toBe(1)
     expect(stub.state.notifications.size).toBe(1)
-    expect(notice()?.title).toBe("browse stopped using your tabs")
+    expect(notice()?.title).toBe("Site Buddy stopped using your tabs")
     expect(notice()?.message).toBe(
-      "The debugging bar's button disconnects browse from every tab. Click the browse button on a tab to lend it again.",
+      "The debugging bar's button disconnects Site Buddy from every tab. Click the Site Buddy button on a tab to lend it again.",
     )
     // The rest of the same click is one notice, not one per tab.
     await DebuggingBarNotice.canceled()

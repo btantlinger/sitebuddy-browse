@@ -46,7 +46,7 @@ chrome.runtime.onConnect.addListener((port) => {
     if (message.type === "tabs.cleanup") void TabCleanup.cleanup({ minutes: 0 })
     if (message.type === "autoUpdate.set") agents.setAutoUpdate(message.mode)
     if (message.type === "pairing.link")
-      void agents.pairLink(message.code, message.port).then((ok) => post(port, { type: "pairing.link.result", ok }))
+      void agents.pairLink(message.code, message.port, message.relay).then((ok) => post(port, { type: "pairing.link.result", ok }))
     if (message.type === "relay.connect")
       void agents.connectTo(message.address, message.code).then((result) => post(port, { type: "relay.result", ...result }))
   })
@@ -99,7 +99,7 @@ async function updateBadges(tabs?: chrome.tabs.Tab[]) {
         .setBadgeBackgroundColor({ tabId: tab.id, color: BADGE_COLORS[badge?.text ?? ""] ?? BADGE_COLORS.default })
         .catch(() => undefined)
       await chrome.action
-        .setTitle({ tabId: tab.id, title: badge?.title ?? "OpenCode Browse · Click to let agents use this tab" })
+        .setTitle({ tabId: tab.id, title: badge?.title ?? "Site Buddy · Click to let Buddy use this tab" })
         .catch(() => undefined)
     }),
   )

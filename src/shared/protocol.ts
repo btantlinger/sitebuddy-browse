@@ -49,6 +49,11 @@ export const BROWSER_NAME_KEY = "browserName"
 
 /** chrome.storage.local, set on the status page: a relay on another computer, `host` or `host:port`. Unset: this one. */
 export const RELAY_ADDRESS_KEY = "agentRelayAddress"
+/**
+ * chrome.storage.local, set by a Site Buddy pairing link: the port the relay itself listens on behind its wss://
+ * address. The pairing proofs are bound to it, not to the port dialled (443). Unset: 19988.
+ */
+export const RELAY_PROOF_PORT_KEY = "agentRelayProofPort"
 export type RelayAddress = { host: string; port?: number; secure?: true }
 /**
  * A typed or stored relay address (`100.64.0.2`, `devbox.tailnet.ts.net:19988`, `[fd7a::1]`, an optional `ws://`), or
@@ -269,5 +274,5 @@ export type FromStatusPage =
   | { type: "agents.reconnect" }
   | { type: "tabs.cleanup" }
   /** A one-time code from install's link (welcome.html#code=…), and the relay port when it isn't 19988. */
-  | { type: "pairing.link"; code: string; port?: number }
+  | { type: "pairing.link"; code: string; port?: number; relay?: string }
   | { type: "autoUpdate.set"; mode: AutoUpdateMode }

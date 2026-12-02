@@ -395,3 +395,24 @@
     display: none;
   }
 }
+
+/* Site Buddy: the fallback for a connection link that was copied instead of clicked. */
+.paste-link {
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--v2-text-text-muted, inherit);
+}
+
+.paste-link summary {
+  cursor: pointer;
+}
+
+.paste-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.paste-row > :first-child {
+  flex: 1;
+}

@@ -11,6 +11,7 @@ import {
 import {
   BROWSER_NAME_KEY,
   RELAY_ADDRESS_KEY,
+  RELAY_PROOF_PORT_KEY,
   relayAddress,
   type AgentRelayState,
   type AgentRelayStatus,
@@ -245,11 +246,14 @@ export function createRelayHandshake(deps: {
     if (deps.currentSocket() !== current || current.readyState !== WebSocket.OPEN) return
     if (using === undefined) return current.close(1000, "Not paired")
     const nonce = randomNonce()
+    const storedProofPort = Number((await chrome.storage.local.get(RELAY_PROOF_PORT_KEY))[RELAY_PROOF_PORT_KEY])
+    const proofPort = Number.isInteger(storedProofPort) && storedProofPort > 0 ? storedProofPort : defaultRelayPort
+    if (deps.currentSocket() !== current || current.readyState !== WebSocket.OPEN) return
     // The proofs are bound to the port this socket dialled (see pairing.ts).
     handshakes.set(current, {
       nonce,
       // Behind a TLS front the dialled port (443) is not the relay's: the relay proves with the port it listens on.
-      port: current.url.startsWith("wss:") ? defaultRelayPort : Number(new URL(current.url).port),
+      port: current.url.startsWith("wss:") ? proofPort : Number(new URL(current.url).port),
       credential: using,
       ...(ecdh ? { ecdh } : {}),
     })
@@ -538,9 +542,29 @@ export function createRelayHandshake(deps: {
    * A one-time code from install's link (welcome.html#code=…, or `&port=` when the relay isn't on 19988). The port is
    * taken as the discovered port, and as the only port the code may ever be sent to.
    */
-  const pairLink = async (input: string, hint?: number) => {
+  const pairLink = async (input: string, hint?: number, relay?: string) => {
     const code = normalizePairingCode(input)
-    if (code === undefined || code.legacy || deps.status() === "connected") return false
+    if (code === undefined || code.legacy) return false
+    // A Site Buddy link: the site's relay behind wss://, and the port it listens on there. Unlike install's link it
+    // may replace a working pairing, because each site has its own relay and the link is how the user switches.
+    const site = relay === undefined ? undefined : relayAddress(relay)
+    if (relay !== undefined) {
+      if (!site?.secure || hint === undefined) return false
+      const address = `wss://${site.port ? `${site.host}:${site.port}` : site.host}`
+      deps.log.add("pairing.link", { site: site.host })
+      const before = await chrome.storage.local.get([RELAY_ADDRESS_KEY, PAIRING_KEY])
+      await chrome.storage.local.remove([DISCOVERED_PORT_KEY, DISCOVERED_KIND_KEY])
+      await chrome.storage.local.set({
+        [RELAY_ADDRESS_KEY]: address,
+        [RELAY_PROOF_PORT_KEY]: hint,
+        [PAIRING_KEY]: code.code,
+        [CODE_PORT_KEY]: site.port ?? 443,
+      })
+      if ((before[RELAY_ADDRESS_KEY] ?? "") === address && before[PAIRING_KEY] === code.code)
+        deps.resetAndConnect("pairing", "Pairing changed")
+      return true
+    }
+    if (deps.status() === "connected") return false
     const port = relayPortHint(hint)
     deps.log.add("pairing.link")
     const stored = await chrome.storage.local.get([RELAY_ADDRESS_KEY, PAIRING_KEY])

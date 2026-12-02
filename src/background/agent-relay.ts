@@ -129,8 +129,8 @@ export function createAgentRelay(input: { changed: (state: AgentRelayState) => v
   const queuedBadge = (lending: boolean): AgentBadge => ({
     text: "…",
     title: lending
-      ? "browse is waiting for the relay, which starts when an agent next uses browse. Click again to cancel."
-      : "browse will take this tab back when the relay connects, which happens when an agent next uses browse. Click again to cancel.",
+      ? "Site Buddy is waiting to connect. Buddy will get this tab when he next uses your browser. Click again to cancel."
+      : "Site Buddy will take this tab back when he reconnects. Click again to cancel.",
   })
   /** The queue a previous worker left. attachTab and the flush wait for it, so neither acts on half a queue. */
   const restored = (async () => {
@@ -747,7 +747,7 @@ export function createAgentRelay(input: { changed: (state: AgentRelayState) => v
       const manifest = chrome.runtime.getManifest()
       const { pairing } = handshake.pairingState()
       return [
-        "browse diagnostics",
+        "Site Buddy browser extension diagnostics",
         `extension: ${manifest.version} (${chrome.runtime.id})`,
         `browser: ${navigator.userAgent}`,
         `relay: ${secure ? "wss" : "ws"}://${host}:${port}/extension, protocol ${extensionProtocolVersion}`,

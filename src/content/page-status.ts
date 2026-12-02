@@ -62,7 +62,7 @@ function render() {
     pill.dataset.state = "waiting"
     shadow.getElementById("label")!.textContent = "Waiting for you"
     pill.title = [
-      current.owner === "session" ? "An agent opened this tab" : "You let agents use this tab",
+      current.owner === "session" ? "Buddy opened this tab" : "You let Buddy use this tab",
       current.sessionId ? `Session ${current.sessionId}` : undefined,
     ]
       .filter(Boolean)

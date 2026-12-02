@@ -119,7 +119,7 @@ describe("grouping: one group per session", () => {
     expect(again.groupId).toBe(first.groupId)
     expect(group(first.groupId)).toMatchObject({ windowId: user.id, title: `github${MARKER}`, collapsed: true })
     expect(group(second.groupId)).toMatchObject({ windowId: user.id, title: `linear${MARKER}`, collapsed: true })
-    expect(group(auto.groupId)).toMatchObject({ windowId: user.id, title: `Agent · example.com${MARKER}`, collapsed: true })
+    expect(group(auto.groupId)).toMatchObject({ windowId: user.id, title: `Buddy · example.com${MARKER}`, collapsed: true })
     expect(tab(userTab).active).toBe(true)
   })
 
@@ -192,12 +192,12 @@ describe("grouping: one shared group for all agents (default)", () => {
     expect(second.groupId).toBe(first.groupId)
     expect(tab(first.tabId).groupId).toBe(first.groupId)
     expect(tab(second.tabId).groupId).toBe(first.groupId)
-    expect(group(first.groupId)).toMatchObject({ windowId: user.id, title: `Agents · 2${MARKER}${MARKER}`, collapsed: true })
+    expect(group(first.groupId)).toMatchObject({ windowId: user.id, title: `Buddy · 2${MARKER}${MARKER}`, collapsed: true })
     expect([...stub.state.groups.values()]).toHaveLength(1)
     expect(tab(userTab).active).toBe(true)
     // A tab closing counts down.
     await stub.chrome.tabs.remove(second.tabId)
-    await until(() => group(first.groupId)?.title === `Agents · 1${MARKER}${MARKER}`)
+    await until(() => group(first.groupId)?.title === `Buddy · 1${MARKER}${MARKER}`)
   })
 
   test("the relay removing two tabs of one group concurrently ungroups each before removing it", async () => {
@@ -229,7 +229,7 @@ describe("grouping: one shared group for all agents (default)", () => {
     }))
     const groups = await Promise.all(created.map(({ tabId, sessionId }) => command("tabs.group", { tabId, sessionId })))
     expect(new Set(groups.map((result) => result.groupId)).size).toBe(1)
-    expect(group(groups[0]!.groupId as number)!.title).toBe(`Agents · 3${MARKER}${MARKER}`)
+    expect(group(groups[0]!.groupId as number)!.title).toBe(`Buddy · 3${MARKER}${MARKER}`)
   })
 
   test("a popup joins the shared group and counts; a handoff expands it, and it folds again after", async () => {
@@ -241,7 +241,7 @@ describe("grouping: one shared group for all agents (default)", () => {
     event("webNavigation.onCreatedNavigationTarget").emit({ sourceTabId: agent.tabId, tabId: popup.id })
     await until(() => opened().length === 1)
     expect(tab(popup.id).groupId).toBe(agent.groupId)
-    expect(group(agent.groupId)!.title).toBe(`Agents · 2${MARKER}${MARKER}`)
+    expect(group(agent.groupId)!.title).toBe(`Buddy · 2${MARKER}${MARKER}`)
     await command("pageStatus.set", { tabId: agent.tabId, status: { state: "waiting", owner: "session", sessionId: "github", handoffId: "h1", message: "Sign in" } })
     await until(() => group(agent.groupId)!.collapsed === false)
     await command("pageStatus.set", { tabId: agent.tabId, status: { state: "attached", owner: "session", sessionId: "github" } })
@@ -258,7 +258,7 @@ describe("grouping: one shared group for all agents (default)", () => {
     const windowId = group(first.groupId)!.windowId
     expect(windowId).not.toBe(user.id)
     expect(tab(first.tabId).windowId).toBe(windowId)
-    expect(group(first.groupId)!.title).toBe(`Agents · 2${MARKER}${MARKER}`)
+    expect(group(first.groupId)!.title).toBe(`Buddy · 2${MARKER}${MARKER}`)
   })
 
   test("switching modes leaves existing tabs in their groups; new tabs follow the new mode", async () => {
@@ -270,7 +270,7 @@ describe("grouping: one shared group for all agents (default)", () => {
     expect((await command("tabs.group", { tabId: before.tabId, sessionId: "github" })).groupId).toBe(before.groupId)
     const after = await agentTab("github")
     expect(after.groupId).not.toBe(before.groupId)
-    expect(group(after.groupId)!.title).toBe(`Agents · 1${MARKER}${MARKER}`)
+    expect(group(after.groupId)!.title).toBe(`Buddy · 1${MARKER}${MARKER}`)
     expect(group(before.groupId)!.title).toBe(`github${MARKER}`)
     await stub.chrome.storage.local.set({ agentTabsGrouping: "session" })
     expect((await command("tabs.group", { tabId: after.tabId, sessionId: "github" })).groupId).toBe(after.groupId)
@@ -355,7 +355,7 @@ describe("grouping: one shared group for all agents (default)", () => {
       await until(() => stub.state.notifications.size === 1)
       expect(stub.state.notificationCreates).toBe(1)
       expect([...stub.state.notifications.entries()]).toEqual([
-        ["opencode-browser-debugging-bar", expect.objectContaining({ title: "browse stopped using your tabs" })],
+        ["opencode-browser-debugging-bar", expect.objectContaining({ title: "Site Buddy stopped using your tabs" })],
       ])
     } finally {
       setSystemTime()
@@ -563,7 +563,7 @@ describe("toolbar clicks that can't attach", () => {
     expect(stub.state.notifications.size).toBe(0)
     await failedAttach(userTab, "Cannot access a chrome:// URL")
     await until(() => stub.state.notifications.size === 1)
-    expect(notice()?.message).toBe("browse can't use this page. Browsers don't let extensions control their own pages or the extension store.")
+    expect(notice()?.message).toBe("Site Buddy can't use this page. Browsers don't let extensions control their own pages or the extension store.")
   })
 
   test("a chrome:// tab Chrome dropped from the debugger still sends a connected take-back", async () => {
@@ -691,7 +691,7 @@ describe("the relay's settings tool", () => {
     expect(settings()[0]).toEqual({ humanInput: "off", labs: { pdf: "off" } })
     await userWindow()
     const agent = await agentTab("github")
-    expect(group(agent.groupId)!.title).toBe(`Agents · 1${MARKER}${MARKER}`)
+    expect(group(agent.groupId)!.title).toBe(`Buddy · 1${MARKER}${MARKER}`)
   })
 
   test("settings.set refuses an unknown setting or value and writes nothing", async () => {

@@ -35,7 +35,7 @@ describe("ToolbarNotice", () => {
     for (const url of ["chrome://extensions", "https://chromewebstore.google.com/detail/browse/abc"]) {
       const tabId = await tab(url)
       expect(await ToolbarNotice.unavailable(tabId)).toBe("page")
-      expect(notification(tabId)?.message).toContain("browse can't use this page")
+      expect(notification(tabId)?.message).toContain("Site Buddy can't use this page")
     }
   })
 
@@ -82,7 +82,7 @@ describe("ToolbarNotice", () => {
     ToolbarNotice.expect(tabId)
     expect(ToolbarNotice.take(tabId)).toBe(true)
     await ToolbarNotice.failed(tabId, new Error("Could not attach to this tab: The extensions gallery cannot be scripted."))
-    expect(notification(tabId)?.message).toBe("browse couldn't use this tab: The extensions gallery cannot be scripted.")
+    expect(notification(tabId)?.message).toBe("Site Buddy couldn't use this tab: The extensions gallery cannot be scripted.")
   })
 
   test("another debugger gets advice instead of its agent-facing wording", async () => {

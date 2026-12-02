@@ -81,7 +81,7 @@ export const FOREIGN_FRAME = /Cannot access a chrome-extension:\/\/ URL|Debugger
 export const DETACHED_COMMAND = /Detached while handling command/i
 /** Followed by the tab's current url; the relay reads it from there (NAVIGATE_DETACHED in relay.rs). */
 export const NAVIGATE_DETACHED = "Navigation detached the debugger; the tab is at "
-export const ATTACHED_TITLE = "browse · Agents can use this tab. Click to stop."
+export const ATTACHED_TITLE = "Site Buddy · Buddy can use this tab. Click to stop."
 
 export const CLOSE_CODES: Record<number, string> = {
   1000: "normal",
@@ -130,7 +130,7 @@ export function serialize(message: JsonObject) {
 
 /** How a handoff notification names the agent: its session's chosen name, else "An agent". */
 export function sessionName(sessionId?: string) {
-  return autoNamed(sessionId) ? "An agent" : `Agent “${sessionId!.trim()}”`
+  return autoNamed(sessionId) ? "Buddy" : `Buddy (${sessionId!.trim()})`
 }
 
 /** Session ids the relay or MCP server made up (mcp-1a2b3c4d, oc-ses_..., quiet-falcon-333), rather than an agent's chosen name. */
@@ -145,7 +145,7 @@ export function autoNamed(sessionId: string | undefined) {
 export function groupTitle(sessionId: string | undefined, url?: string) {
   const host = url && /^https?:/.test(url) ? new URL(url).hostname.replace(/^www\./, "") : undefined
   // Never ending in the marker itself, which would read as the shared group.
-  const name = autoNamed(sessionId) ? (host ? `Agent · ${host}` : "Agent") : sessionId!.trim().replace(/\u2063+$/, "")
+  const name = autoNamed(sessionId) ? (host ? `Buddy · ${host}` : "Buddy") : sessionId!.trim().replace(/\u2063+$/, "")
   return `${name.length > 28 ? `${name.slice(0, 27)}…` : name}${GROUP_MARKER}`
 }
 
@@ -155,7 +155,7 @@ export function ownedGroup(title: string | undefined) {
 
 /** The shared group's title: "Agents · 3", for every agent's tabs in its window. */
 export function sharedTitle(count: number) {
-  return `Agents · ${count}${SHARED_MARKER}`
+  return `Buddy · ${count}${SHARED_MARKER}`
 }
 
 export function sharedGroup(title: string | undefined) {

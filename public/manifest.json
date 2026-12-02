@@ -1,10 +1,10 @@
 {
   "manifest_version": 3,
-  "name": "OpenCode Browse",
-  "description": "Lets your coding agent use your real browser: open and drive tabs, take screenshots, and hand logins back to you.",
+  "name": "Site Buddy",
+  "description": "Lets Buddy work in your own browser: he opens and uses tabs for your site, and hands a tab back to you when a login or a decision is needed.",
   "version": "0.1.5",
   "minimum_chrome_version": "125",
-  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAjWdgsBDUPCHO2u5bq3/Us1sLm+kiehLZBL0HIu3stwivGW+bgCDsD8KAEMFJcY04u3iudffTeEGdEe8pQfL7BSNRvyslszmvJrsoP7bVUKXrnRTw3CUsRjnwbqMoMElwegiCFUXPnqQ9ZeA2NGEhmWMyDXqqZxOo0z2q66GTgz9McbXOBK2QXYBPjUWxud814wSrE1lIQ2G58nQVeZenI3/PXZ4f1SACn6SdkiCR44NZwz89I1ISxftongLDED/1dlnivqJBzAtN1s2i+jWplLtOmLJJkh1LQ2jP3gWvYY1zT2RHJIw874SSrrhFt4Hguvo/L0Ge7ixvGp5tDAP2wwIDAQAB",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEArFnycaTZloWE+Nw2yfRkFyQYvf5+JDoLc56Bw3uexcWP4ipSjQj9u4AXeZnCpHSXpW/dVHIi9bjSq3kruk/qIdNYEkC9UgAw49Cmia24IalHuwdewt+h0oO/Py0kuBSAPULDYWB3/2N1/REbsR3ctsZm4ZmfcLUU2d9dhQ+KeBda8lO3sICv/2gTVInM+ILUWCPujhv7a8u58Iu+G8sRliuuy5eoyVBdr2j/MKvbA9z164L343Mfy4RCIQllx3hmUpM91O6q/BUWKXMZgV+xrCc+mrUEpu5XLP6reCmj6/8DM2tO4mokp3nuEzVS4OJuNHsNmbXiJd/fADVr2xY81wIDAQAB",
   "icons": {
     "16": "icons/icon-16.png",
     "32": "icons/icon-32.png",
@@ -12,7 +12,7 @@
     "128": "icons/icon-128.png"
   },
   "action": {
-    "default_title": "OpenCode Browse · Click to let agents use this tab",
+    "default_title": "Site Buddy · Click to let Buddy use this tab",
     "default_icon": {
       "16": "icons/icon-16.png",
       "32": "icons/icon-32.png"
