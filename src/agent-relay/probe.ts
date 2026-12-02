@@ -50,3 +50,22 @@ export async function probeRelayPort(port: number, timeoutMs = 2_000): Promise<E
     return "absent"
   }
 }
+
+/**
+ * Site Buddy: whether a relay answers behind a wss:// address, asked over https before the socket is dialled. Chrome
+ * lists every failed WebSocket handshake among the extension's errors, and a stopped site would fill that list on
+ * every retry; a fetch that comes back with the tunnel's own error page, or not at all, is logged nowhere.
+ */
+export async function secureRelayAnswers(host: string, port: number, timeoutMs = 4_000): Promise<boolean> {
+  try {
+    const response = await fetch(`https://${host}:${port}/version`, {
+      cache: "no-store",
+      credentials: "omit",
+      redirect: "error",
+      signal: AbortSignal.timeout(timeoutMs),
+    })
+    return relayProbeResult(response.status, await response.json().catch(() => undefined)) !== "absent"
+  } catch {
+    return false
+  }
+}

@@ -33,6 +33,7 @@ import { AgentGroups } from "./agent-relay/groups"
 import { createRelayCommands } from "./agent-relay/commands"
 import { createRelayDebugger } from "./agent-relay/debugger"
 import { createRelayDiscovery, relayTarget } from "./agent-relay/discovery"
+import { secureRelayAnswers } from "../agent-relay/probe"
 import { defaultDiscovered, discoveredKeys, discoveredRelay, isDeliberateClose, provenDiscovered, shownRelayPort } from "./agent-relay/discovered"
 import { createRelayGrouping } from "./agent-relay/grouping"
 import { createRelayHandshake } from "./agent-relay/handshake"
@@ -443,6 +444,18 @@ export function createAgentRelay(input: { changed: (state: AgentRelayState) => v
     if (presenceOnly) {
       if (status !== "unpaired") log.add("pairing.missing")
       setStatus("unpaired")
+    }
+    if (socket && socket.readyState <= WebSocket.OPEN) return
+    // Site Buddy: ask quietly first. A site that is stopped must not put a failed handshake in Chrome's error list on
+    // every retry.
+    if (secure && !(await secureRelayAnswers(host, port))) {
+      if (socket && socket.readyState <= WebSocket.OPEN) return
+      const silent = status === "offline" && attempts > 1
+      if (!silent) log.add("connect.unanswered", { host, attempt: attempts, reason })
+      if (!presenceOnly) setStatus("offline")
+      handshake.settle(++generation)
+      if (!presenceOnly) schedule(silent, false)
+      return
     }
     if (socket && socket.readyState <= WebSocket.OPEN) return
     const url = `${secure ? "wss" : "ws"}://${host}:${port}/extension`
