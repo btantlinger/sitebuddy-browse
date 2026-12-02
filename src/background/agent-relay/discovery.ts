@@ -25,7 +25,7 @@ export function relayTarget(stored: Record<string, unknown>): RelayTarget {
   const address = relayAddress(stored[RELAY_ADDRESS_KEY]) ?? { host: "127.0.0.1" }
   const override = Number(stored[PORT_KEY]) || undefined
   if (address.port !== undefined || address.host !== "127.0.0.1" || override !== undefined || address.secure)
-    return { host: address.host, port: address.port ?? (address.secure ? 443 : override ?? defaultRelayPort), automatic: false, secure: address.secure === true }
+    return { host: address.host, port: address.port ?? (address.secure ? 443 : override ?? defaultRelayPort), automatic: false, ...(address.secure ? { secure: true } : {}) }
   return { host: "127.0.0.1", port: relayPortHint(stored[DISCOVERED_PORT_KEY]) ?? defaultRelayPort, automatic: true }
 }
 

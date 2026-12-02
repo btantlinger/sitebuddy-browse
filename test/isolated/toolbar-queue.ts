@@ -15,11 +15,11 @@ const PORT = 19910
 const KEY = "agentRelayPendingClicks"
 const WAITING = {
   text: "…",
-  title: "browse is waiting for the relay, which starts when an agent next uses browse. Click again to cancel.",
+  title: "Site Buddy is waiting to connect. Buddy will get this tab when he next uses your browser. Click again to cancel.",
 }
 const TAKE_BACK = {
   text: "…",
-  title: "browse will take this tab back when the relay connects, which happens when an agent next uses browse. Click again to cancel.",
+  title: "Site Buddy will take this tab back when he reconnects. Click again to cancel.",
 }
 
 /** Nothing listens on the port: every attempt is refused, as it is while no relay runs. */
