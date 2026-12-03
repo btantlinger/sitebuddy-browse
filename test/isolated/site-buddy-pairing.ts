@@ -64,7 +64,7 @@ const CODE = "CF9FW4SM"
 test("a link to a host that isn't Site Buddy's is refused, and nothing is stored or dialled", async () => {
   await until(() => relay.state().status === "unpaired")
   const before = FakeWebSocket.made.length
-  for (const host of ["evil.example", "evilmysitebuddy.ai", "mysitebuddy.ai.evil.example"]) {
+  for (const host of ["evil.example", "evilmysitebuddy.site", "mysitebuddy.site.evil.example"]) {
     expect(await relay.pairLink(CODE, 19988, `wss://${host}`), host).toBe(false)
   }
   await settle()
@@ -76,9 +76,9 @@ test("a link to a host that isn't Site Buddy's is refused, and nothing is stored
 })
 
 test("a link that isn't wss://, or names no port behind the relay, is refused", async () => {
-  expect(await relay.pairLink(CODE, 19988, "ws://cell-7.mysitebuddy.ai")).toBe(false)
-  expect(await relay.pairLink(CODE, 19988, "cell-7.mysitebuddy.ai")).toBe(false)
-  expect(await relay.pairLink(CODE, undefined, "wss://cell-7.mysitebuddy.ai")).toBe(false)
+  expect(await relay.pairLink(CODE, 19988, "ws://cell-7.mysitebuddy.site")).toBe(false)
+  expect(await relay.pairLink(CODE, 19988, "cell-7.mysitebuddy.site")).toBe(false)
+  expect(await relay.pairLink(CODE, undefined, "wss://cell-7.mysitebuddy.site")).toBe(false)
   expect(await stored("agentRelayAddress")).toBeUndefined()
 })
 
@@ -91,20 +91,20 @@ test("a store build refuses a throwaway tunnel that a development build takes", 
 
 test("a Site Buddy link stores the relay, the port behind it and the code; a stopped site is asked quietly and never dialled", async () => {
   const before = FakeWebSocket.made.length
-  expect(await relay.pairLink(CODE, 41000, "wss://cell-7.mysitebuddy.ai")).toBe(true)
-  expect(await stored("agentRelayAddress")).toBe("wss://cell-7.mysitebuddy.ai")
+  expect(await relay.pairLink(CODE, 41000, "wss://cell-7.mysitebuddy.site")).toBe(true)
+  expect(await stored("agentRelayAddress")).toBe("wss://cell-7.mysitebuddy.site")
   expect(await stored("agentRelayProofPort")).toBe(41000)
   expect(await stored("agentRelayPairingCode")).toBe(CODE)
 
-  await until(() => asked.includes("https://cell-7.mysitebuddy.ai:443/version"))
+  await until(() => asked.includes("https://cell-7.mysitebuddy.site:443/version"))
   await until(() => relay.state().status === "offline")
-  expect(relay.state().relay).toEqual({ address: "wss://cell-7.mysitebuddy.ai:443", remote: true })
+  expect(relay.state().relay).toEqual({ address: "wss://cell-7.mysitebuddy.site:443", remote: true })
   expect(FakeWebSocket.made.length).toBe(before)
 })
 
 test("a tunnel's own error page is not a relay: still no dial", async () => {
   const before = FakeWebSocket.made.length
-  answers.set("cell-7.mysitebuddy.ai", () => new Response("error code: 1033", { status: 530 }))
+  answers.set("cell-7.mysitebuddy.site", () => new Response("error code: 1033", { status: 530 }))
   const askedBefore = asked.length
   relay.reconnect()
   await until(() => asked.length > askedBefore)
@@ -114,15 +114,15 @@ test("a tunnel's own error page is not a relay: still no dial", async () => {
 })
 
 test("once the relay answers /version, the extension dials it over wss on 443", async () => {
-  answers.set("cell-7.mysitebuddy.ai", () => Response.json(RELAY_VERSION))
+  answers.set("cell-7.mysitebuddy.site", () => Response.json(RELAY_VERSION))
   relay.reconnect()
-  await until(() => dialled().includes("wss://cell-7.mysitebuddy.ai:443/extension"))
+  await until(() => dialled().includes("wss://cell-7.mysitebuddy.site:443/extension"))
 })
 
 test("a new link replaces a working address, because that is how the user switches sites", async () => {
-  answers.set("cell-9.mysitebuddy.ai", () => Response.json(RELAY_VERSION))
-  expect(await relay.pairLink("ZYXW9876", 19988, "wss://cell-9.mysitebuddy.ai")).toBe(true)
-  expect(await stored("agentRelayAddress")).toBe("wss://cell-9.mysitebuddy.ai")
+  answers.set("cell-9.mysitebuddy.site", () => Response.json(RELAY_VERSION))
+  expect(await relay.pairLink("ZYXW9876", 19988, "wss://cell-9.mysitebuddy.site")).toBe(true)
+  expect(await stored("agentRelayAddress")).toBe("wss://cell-9.mysitebuddy.site")
   expect(await stored("agentRelayProofPort")).toBe(19988)
-  await until(() => dialled().includes("wss://cell-9.mysitebuddy.ai:443/extension"))
+  await until(() => dialled().includes("wss://cell-9.mysitebuddy.site:443/extension"))
 })

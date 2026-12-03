@@ -55,8 +55,12 @@ export const RELAY_ADDRESS_KEY = "agentRelayAddress"
  */
 export const RELAY_PROOF_PORT_KEY = "agentRelayProofPort"
 
-/** The domains a Site Buddy relay may live under. A pairing link naming any other host is refused. */
-const SITE_BUDDY_DOMAINS = ["mysitebuddy.ai", "mysitebuddy.dev"]
+/**
+ * The domain Site Buddy relays live under, and nothing else does. A pairing link naming any other host is refused.
+ * Not mysitebuddy.dev, where every site has a name: whoever controls a site could run a relay there and hand out
+ * links to it. Not mysitebuddy.ai either: a relay has no business under the panel's domain.
+ */
+const SITE_BUDDY_DOMAINS = ["mysitebuddy.site"]
 /** Accepted only by an unpacked (development) build: Cloudflare's throwaway tunnel addresses. */
 const DEVELOPMENT_DOMAINS = ["trycloudflare.com"]
 

@@ -17,8 +17,8 @@ globalThis.fetch = (async (input: string | URL) =>
     : new Response("not found", { status: 404 })) as typeof fetch
 
 await stub.chrome.storage.local.set({
-  agentRelayAddress: "wss://cell-7.mysitebuddy.ai",
-  agentRelayTokens: { "cell-7.mysitebuddy.ai:443": TOKEN },
+  agentRelayAddress: "wss://cell-7.mysitebuddy.site",
+  agentRelayTokens: { "cell-7.mysitebuddy.site:443": TOKEN },
 })
 const { createAgentRelay } = await import("../../src/background/agent-relay")
 const relay = createAgentRelay({ changed: () => {}, badgesChanged: () => {} })
@@ -37,7 +37,7 @@ const eventually = async (check: () => boolean, ms = 5_000) => {
 test("without the stored port the proof is made for 19988, and the relay on 41000 is not believed", async () => {
   await until(() => sent("hello"))
   for (let i = 0; i < 20; i++) await settle()
-  expect(socket().url).toBe("wss://cell-7.mysitebuddy.ai:443/extension")
+  expect(socket().url).toBe("wss://cell-7.mysitebuddy.site:443/extension")
   expect(sent("auth.response")).toBe(false)
   expect(relay.state().status).not.toBe("connected")
 })
