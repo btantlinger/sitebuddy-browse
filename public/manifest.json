@@ -38,5 +38,11 @@
   ],
   "host_permissions": [
     "<all_urls>"
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["onboarding.html"],
+      "matches": ["https://buddy.mysitebuddy.ai/*", "https://ddev-admin.ddev.site/*"]
+    }
   ]
 }

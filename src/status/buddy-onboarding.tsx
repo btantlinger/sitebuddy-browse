@@ -16,7 +16,9 @@ import "./onboarding.css"
 // Take the link from the URL, then drop the fragment from the address bar and history before anything else: the code
 // in it works once and should not sit in a bookmark or a screenshot. A link is never acted on by itself: it names a
 // computer that will get to drive tabs here, so the page shows that name and waits for a click.
-const linked: PairingLink | undefined = pairingLink(location.hash)
+// The panel may open this page (web_accessible_resources), so a page there could also put it in a frame and dress
+// the confirm button up as something else. Framed, the link is ignored: the page shows its ordinary self.
+const linked: PairingLink | undefined = window.top === window ? pairingLink(location.hash) : undefined
 const linkGiven = location.hash !== ""
 if (location.hash !== "") history.replaceState(null, "", location.pathname + location.search)
 

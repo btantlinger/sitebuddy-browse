@@ -89,3 +89,13 @@ describe("the hosts a pairing link may name", () => {
     expect(trustedRelayHost("trycloudflare.com.evil.example", true)).toBe(false)
   })
 })
+
+describe("the pages a web page may open", () => {
+  test("are the pairing page alone, and only from Site Buddy's panel", async () => {
+    const manifest = await Bun.file(new URL("../public/manifest.json", import.meta.url)).json()
+    expect(manifest.web_accessible_resources).toEqual([
+      { resources: ["onboarding.html"], matches: ["https://buddy.mysitebuddy.ai/*", "https://ddev-admin.ddev.site/*"] },
+    ])
+    expect(manifest.externally_connectable).toBeUndefined()
+  })
+})
